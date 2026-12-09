@@ -1,32 +1,43 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { SENTENCES, type GoalKey } from "@/lib/data";
 import { grade, type Graded } from "@/lib/grade";
 import { isIOS, say, useMic } from "@/lib/speech";
 import GradeView from "./GradeView";
+import PronounceTips from "./PronounceTips";
+import TopicChips, { type TopicSel } from "./TopicChips";
 import { Mic, Speaker } from "./icons";
 
 export default function SpeakTab({ bump, slow }: { bump: (k: GoalKey) => void; slow: boolean }) {
+  const [topic, setTopic] = useState<TopicSel>("ngay");
+  const list = useMemo(() => SENTENCES.filter((x) => topic === "all" || x.t === topic), [topic]);
   const [i, setI] = useState(0);
   const [res, setRes] = useState<{ g: Graded; heard: string } | null>(null);
   const [typed, setTyped] = useState("");
   const [miss, setMiss] = useState(false);
   const [ios] = useState(isIOS);
-  const done = useRef(new Set<number>());
+  const done = useRef(new Set<string>());
   const lastGraded = useRef("");
   const mic = useMic();
-  const s = SENTENCES[i];
+  const s = list[i] ?? list[0];
 
   const count = () => {
-    if (!done.current.has(i)) {
-      done.current.add(i);
+    if (!done.current.has(s.en)) {
+      done.current.add(s.en);
       bump("s");
     }
   };
 
+  const clear = () => {
+    setRes(null);
+    setTyped("");
+    setMiss(false);
+    lastGraded.current = "";
+  };
+
   const go = (d: number) => {
-    setI((i + d + SENTENCES.length) % SENTENCES.length);
+    setI((i + d + list.length) % list.length);
     setRes(null);
     setTyped("");
     setMiss(false);
@@ -105,9 +116,17 @@ export default function SpeakTab({ bump, slow }: { bump: (k: GoalKey) => void; s
 
   return (
     <section>
+      <TopicChips
+        value={topic}
+        onChange={(t) => {
+          setTopic(t);
+          setI(0);
+          clear();
+        }}
+      />
       <div className="card">
         <p className="mut">
-          Câu {i + 1}/{SENTENCES.length}
+          Câu {i + 1}/{list.length}
         </p>
         <p className="mt-1 text-[clamp(22px,4vw,28px)] leading-snug font-semibold">{s.en}</p>
         <p className="mut mt-1 text-base">{s.vi}</p>
@@ -127,7 +146,12 @@ export default function SpeakTab({ bump, slow }: { bump: (k: GoalKey) => void; s
         {miss && !mic.listening && <p className="mt-3 text-bad">Máy chưa nghe được câu nào. Anh bấm Nói thử lại, hoặc dùng ô bên dưới.</p>}
 
         {!mic.supported && dictBox}
-        {res && <GradeView g={res.g} heard={res.heard} />}
+        {res && (
+          <>
+            <GradeView g={res.g} heard={res.heard} />
+            <PronounceTips key={s.en + "|" + res.heard} sentence={s.en} heard={res.heard} g={res.g} />
+          </>
+        )}
         {mic.supported && dictBox}
       </div>
       <div className="flex flex-wrap gap-2.5">

@@ -109,30 +109,88 @@ const RAW_COLLOC: [string, string, string, Topic][] = [
 
 export const COLLOCS: Word[] = RAW_COLLOC.map((a, i) => ({ id: "c" + i, en: a[0], ipa: "", vi: a[1], ex: a[2], t: a[3] }));
 
-export type Sentence = { en: string; vi: string };
+export type STopic = "chao" | "ngay" | "an" | "gd" | "di" | "viec";
 
-export const SENTENCES: Sentence[] = [
-  ["Nice to meet you. I am Son, the contractor.", "Rất vui được gặp anh. Tôi là Sơn, nhà thầu."],
-  ["We will pour the concrete on Monday morning.", "Chúng tôi sẽ đổ bê tông vào sáng thứ Hai."],
-  ["The foundation is finished, and we are working on the columns.", "Móng đã xong, chúng tôi đang làm cột."],
-  ["Could you send me the drawings by email?", "Anh gửi giúp tôi bản vẽ qua email được không?"],
-  ["The project will take about six months.", "Công trình sẽ mất khoảng sáu tháng."],
-  ["Sorry, could you say that again more slowly?", "Xin lỗi, anh nói lại chậm hơn được không?"],
-  ["We need to check the waterproofing before tiling.", "Cần kiểm tra chống thấm trước khi lát gạch."],
-  ["It is raining, so we have to stop work today.", "Trời mưa nên hôm nay phải nghỉ."],
-  ["Let us meet at the site at nine o'clock.", "Hẹn gặp ở công trình lúc chín giờ."],
-  ["Do you prefer a modern style or a classic style?", "Anh thích phong cách hiện đại hay cổ điển?"],
-  ["The house has three bedrooms and two bathrooms.", "Nhà có ba phòng ngủ và hai phòng tắm."],
-  ["I have been working in construction for fifteen years.", "Tôi làm xây dựng được mười lăm năm rồi."],
-  ["Please sign the contract and pay the first deposit.", "Anh vui lòng ký hợp đồng và đặt cọc đợt đầu."],
-  ["The workers will finish the second floor next week.", "Thợ sẽ xong tầng hai vào tuần sau."],
-  ["Is there anything else you want to change?", "Anh còn muốn thay đổi gì nữa không?"],
-  ["What time does the store open?", "Cửa hàng mấy giờ mở cửa?"],
-  ["I would like a coffee with milk, please.", "Cho tôi một ly cà phê sữa."],
-  ["How long does it take to get to the airport?", "Đi đến sân bay mất bao lâu?"],
-  ["The total cost depends on the materials you choose.", "Tổng chi phí tùy vào vật liệu anh chọn."],
-  ["Thank you for your time. See you tomorrow.", "Cảm ơn anh đã dành thời gian. Hẹn gặp ngày mai."],
-].map(([en, vi]) => ({ en, vi }));
+export const S_TOPICS: Record<STopic, string> = {
+  chao: "Chào hỏi",
+  ngay: "Hằng ngày",
+  an: "Ăn uống, mua sắm",
+  gd: "Gia đình, sở thích",
+  di: "Đi lại, du lịch",
+  viec: "Công việc",
+};
+
+export type Sentence = { en: string; vi: string; t: STopic };
+
+export const SENTENCES: Sentence[] = (
+  [
+    // Chào hỏi, giới thiệu
+    ["Good morning. How are you today?", "Chào buổi sáng. Hôm nay anh khỏe không?", "chao"],
+    ["I'm fine, thank you. And you?", "Tôi khỏe, cảm ơn. Còn anh?", "chao"],
+    ["My name is Son. I'm from Vung Tau.", "Tôi tên là Sơn. Tôi đến từ Vũng Tàu.", "chao"],
+    ["Nice to meet you. Where are you from?", "Rất vui được gặp anh. Anh đến từ đâu?", "chao"],
+    ["I'm thirty-nine years old.", "Tôi ba mươi chín tuổi.", "chao"],
+    ["What do you do for a living?", "Anh làm nghề gì?", "chao"],
+    ["Sorry, could you say that again more slowly?", "Xin lỗi, anh nói lại chậm hơn được không?", "chao"],
+    ["How do you spell your name?", "Tên anh đánh vần thế nào?", "chao"],
+    ["See you tomorrow. Have a nice day!", "Hẹn gặp ngày mai. Chúc một ngày tốt lành!", "chao"],
+    // Hằng ngày: giờ giấc, thời tiết, điện thoại
+    ["What time is it now?", "Bây giờ là mấy giờ?", "ngay"],
+    ["It's half past seven in the morning.", "Bây giờ là bảy giờ rưỡi sáng.", "ngay"],
+    ["I usually get up at six o'clock.", "Tôi thường dậy lúc sáu giờ.", "ngay"],
+    ["The weather is very hot today.", "Hôm nay trời rất nóng.", "ngay"],
+    ["It's going to rain this afternoon.", "Chiều nay trời sẽ mưa.", "ngay"],
+    ["What day is it today?", "Hôm nay là thứ mấy?", "ngay"],
+    ["Can I call you back in ten minutes?", "Mười phút nữa tôi gọi lại cho anh được không?", "ngay"],
+    ["What's your phone number?", "Số điện thoại của anh là gì?", "ngay"],
+    ["I'm a little tired today.", "Hôm nay tôi hơi mệt.", "ngay"],
+    ["Let's meet at the coffee shop at three.", "Hẹn gặp ở quán cà phê lúc ba giờ nhé.", "ngay"],
+    // Ăn uống, mua sắm
+    ["I would like a coffee with milk, please.", "Cho tôi một ly cà phê sữa.", "an"],
+    ["Can I see the menu, please?", "Cho tôi xem thực đơn được không?", "an"],
+    ["This food is delicious.", "Món này ngon quá.", "an"],
+    ["Could we have the bill, please?", "Cho chúng tôi tính tiền nhé.", "an"],
+    ["How much is this shirt?", "Cái áo này bao nhiêu tiền?", "an"],
+    ["Do you have a bigger size?", "Có cỡ lớn hơn không?", "an"],
+    ["Can I pay by card?", "Tôi trả bằng thẻ được không?", "an"],
+    ["What time does the store open?", "Cửa hàng mấy giờ mở cửa?", "an"],
+    ["I'm just looking, thank you.", "Tôi chỉ xem thôi, cảm ơn.", "an"],
+    // Gia đình, sở thích
+    ["I have a wife and two children.", "Tôi có vợ và hai con.", "gd"],
+    ["My son is ten years old.", "Con trai tôi mười tuổi.", "gd"],
+    ["On weekends, I go running by the beach.", "Cuối tuần tôi chạy bộ ven biển.", "gd"],
+    ["I like watching football on TV.", "Tôi thích xem bóng đá trên TV.", "gd"],
+    ["We often eat dinner together at home.", "Chúng tôi thường ăn tối cùng nhau ở nhà.", "gd"],
+    ["I'm learning English every day.", "Tôi học tiếng Anh mỗi ngày.", "gd"],
+    ["What do you do in your free time?", "Lúc rảnh anh thường làm gì?", "gd"],
+    ["My family lives near the sea.", "Gia đình tôi sống gần biển.", "gd"],
+    // Đi lại, du lịch
+    ["How long does it take to get to the airport?", "Đi đến sân bay mất bao lâu?", "di"],
+    ["Excuse me, where is the bathroom?", "Xin lỗi, nhà vệ sinh ở đâu?", "di"],
+    ["Go straight and turn left at the corner.", "Đi thẳng rồi rẽ trái ở góc đường.", "di"],
+    ["I have a reservation under the name Son.", "Tôi có đặt phòng tên Sơn.", "di"],
+    ["Is breakfast included?", "Có bao gồm bữa sáng không?", "di"],
+    ["Can you take a photo of us, please?", "Anh chụp giúp chúng tôi một tấm ảnh được không?", "di"],
+    ["How far is it from here?", "Từ đây đến đó bao xa?", "di"],
+    ["The traffic is very bad this morning.", "Sáng nay kẹt xe quá.", "di"],
+    // Công việc, công trường
+    ["Nice to meet you. I am Son, the contractor.", "Rất vui được gặp anh. Tôi là Sơn, nhà thầu.", "viec"],
+    ["I have been working in construction for fifteen years.", "Tôi làm xây dựng được mười lăm năm rồi.", "viec"],
+    ["We will pour the concrete on Monday morning.", "Chúng tôi sẽ đổ bê tông vào sáng thứ Hai.", "viec"],
+    ["The foundation is finished, and we are working on the columns.", "Móng đã xong, chúng tôi đang làm cột.", "viec"],
+    ["Could you send me the drawings by email?", "Anh gửi giúp tôi bản vẽ qua email được không?", "viec"],
+    ["The project will take about six months.", "Công trình sẽ mất khoảng sáu tháng.", "viec"],
+    ["We need to check the waterproofing before tiling.", "Cần kiểm tra chống thấm trước khi lát gạch.", "viec"],
+    ["It is raining, so we have to stop work today.", "Trời mưa nên hôm nay phải nghỉ.", "viec"],
+    ["Let us meet at the site at nine o'clock.", "Hẹn gặp ở công trình lúc chín giờ.", "viec"],
+    ["Do you prefer a modern style or a classic style?", "Anh thích phong cách hiện đại hay cổ điển?", "viec"],
+    ["The house has three bedrooms and two bathrooms.", "Nhà có ba phòng ngủ và hai phòng tắm.", "viec"],
+    ["Please sign the contract and pay the first deposit.", "Anh vui lòng ký hợp đồng và đặt cọc đợt đầu.", "viec"],
+    ["The workers will finish the second floor next week.", "Thợ sẽ xong tầng hai vào tuần sau.", "viec"],
+    ["Is there anything else you want to change?", "Anh còn muốn thay đổi gì nữa không?", "viec"],
+    ["The total cost depends on the materials you choose.", "Tổng chi phí tùy vào vật liệu anh chọn.", "viec"],
+  ] as [string, string, STopic][]
+).map(([en, vi, t]) => ({ en, vi, t }));
 
 export type Scenario = { title: string; desc: string; role: string; opener: string };
 
