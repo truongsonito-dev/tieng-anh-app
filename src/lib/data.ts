@@ -247,10 +247,11 @@ export const GOALS: Record<GoalKey, { n: number; label: string; tab: TabId }> = 
   c: { n: 6, label: "Trò chuyện với AI (lượt nói)", tab: "tro-chuyen" },
 };
 
-export type TabId = "hom-nay" | "the-tu" | "luyen-noi" | "nghe-chep" | "bai-hat" | "tro-chuyen";
+export type TabId = "hom-nay" | "the-tu" | "kiem-tra" | "luyen-noi" | "nghe-chep" | "bai-hat" | "tro-chuyen";
 export const TABS: [TabId, string][] = [
   ["hom-nay", "Hôm nay"],
   ["the-tu", "Thẻ từ"],
+  ["kiem-tra", "Kiểm tra"],
   ["luyen-noi", "Luyện nói"],
   ["nghe-chep", "Nghe chép"],
   ["bai-hat", "Bài hát"],
