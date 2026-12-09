@@ -11,6 +11,8 @@ export default function SpeakTab({ bump, slow }: { bump: (k: GoalKey) => void; s
   const [i, setI] = useState(0);
   const [res, setRes] = useState<{ g: Graded; heard: string } | null>(null);
   const [selfMsg, setSelfMsg] = useState("");
+  const [typed, setTyped] = useState("");
+  const [miss, setMiss] = useState(false);
   const done = useRef(new Set<number>());
   const mic = useMic();
   const s = SENTENCES[i];
@@ -26,13 +28,16 @@ export default function SpeakTab({ bump, slow }: { bump: (k: GoalKey) => void; s
     setI((i + d + SENTENCES.length) % SENTENCES.length);
     setRes(null);
     setSelfMsg("");
+    setTyped("");
+    setMiss(false);
   };
 
   const speak = () => {
     if (mic.listening) return mic.stop();
     setRes(null);
+    setMiss(false);
     mic.start((t) => {
-      if (!t) return;
+      if (!t) return setMiss(true);
       setRes({ g: grade(s.en, t), heard: t });
       count();
     });
@@ -59,7 +64,45 @@ export default function SpeakTab({ bump, slow }: { bump: (k: GoalKey) => void; s
 
         {mic.listening && <div className="mt-4 min-h-11 rounded-lg bg-soft px-3 py-2.5">{mic.text || "Đang nghe…"}</div>}
         {mic.error && <p className="mt-3 text-bad">{mic.error}</p>}
+        {miss && !mic.listening && (
+          <p className="mt-3 text-bad">Máy chưa nghe được câu nào. Anh bấm Nói thử lại, hoặc dùng ô bên dưới với micro của bàn phím.</p>
+        )}
         {res && <GradeView g={res.g} heard={res.heard} />}
+
+        <div className="mt-5 border-t-2 border-dashed border-line pt-4">
+          <label htmlFor="sType" className="mut">
+            Hoặc đọc bằng micro bàn phím: bấm vào ô, bấm biểu tượng micro trên bàn phím, đọc câu rồi bấm Chấm điểm
+          </label>
+          <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+            <input
+              id="sType"
+              className="field"
+              autoComplete="off"
+              autoCapitalize="off"
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  (e.target as HTMLInputElement).blur();
+                }
+              }}
+            />
+            <button
+              type="button"
+              className="btn btn-y"
+              onClick={() => {
+                const t = typed.trim();
+                if (!t) return;
+                setMiss(false);
+                setRes({ g: grade(s.en, t), heard: t });
+                count();
+              }}
+            >
+              Chấm điểm
+            </button>
+          </div>
+        </div>
 
         {!mic.supported && (
           <>

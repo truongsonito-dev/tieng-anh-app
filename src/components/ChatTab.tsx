@@ -66,6 +66,7 @@ export default function ChatTab({ bump, slow }: { bump: (k: GoalKey) => void; sl
     if (mic.listening) return mic.stop();
     mic.start((t) => {
       if (t) send(t);
+      else setNote("Máy chưa nghe được. Anh bấm mic thử lại, hoặc bấm vào ô gõ rồi dùng micro trên bàn phím điện thoại.");
     });
   };
 
