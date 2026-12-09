@@ -55,8 +55,14 @@ type Rec = {
   onerror: ((e: { error: string }) => void) | null;
 };
 
+/** iPhone / iPad: nhận giọng của Safari không ổn định từ lượt thứ 2, nên không dùng. */
+export function isIOS() {
+  if (typeof navigator === "undefined") return false;
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
 function getRecCtor(): (new () => Rec) | null {
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined" || isIOS()) return null;
   const w = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }

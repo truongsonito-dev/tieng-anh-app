@@ -124,12 +124,13 @@ export default function ChatTab({ bump, slow }: { bump: (k: GoalKey) => void; sl
           )}
           <input
             className="field"
-            placeholder="Gõ hoặc bấm mic để nói tiếng Anh…"
+            placeholder={mic.supported ? "Gõ hoặc bấm mic để nói tiếng Anh…" : "Gõ, hoặc bấm 🎤 trên bàn phím để nói…"}
             autoComplete="off"
+            enterKeyHint="send"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 send();
               }

@@ -3,17 +3,18 @@
 import { useRef, useState } from "react";
 import { SENTENCES, type GoalKey } from "@/lib/data";
 import { grade, type Graded } from "@/lib/grade";
-import { say, useMic } from "@/lib/speech";
+import { isIOS, say, useMic } from "@/lib/speech";
 import GradeView from "./GradeView";
 import { Mic, Speaker } from "./icons";
 
 export default function SpeakTab({ bump, slow }: { bump: (k: GoalKey) => void; slow: boolean }) {
   const [i, setI] = useState(0);
   const [res, setRes] = useState<{ g: Graded; heard: string } | null>(null);
-  const [selfMsg, setSelfMsg] = useState("");
   const [typed, setTyped] = useState("");
   const [miss, setMiss] = useState(false);
+  const [ios] = useState(isIOS);
   const done = useRef(new Set<number>());
+  const lastGraded = useRef("");
   const mic = useMic();
   const s = SENTENCES[i];
 
@@ -27,9 +28,18 @@ export default function SpeakTab({ bump, slow }: { bump: (k: GoalKey) => void; s
   const go = (d: number) => {
     setI((i + d + SENTENCES.length) % SENTENCES.length);
     setRes(null);
-    setSelfMsg("");
     setTyped("");
     setMiss(false);
+    lastGraded.current = "";
+  };
+
+  const gradeText = (t: string) => {
+    t = t.trim();
+    if (!t || t === lastGraded.current) return;
+    lastGraded.current = t;
+    setMiss(false);
+    setRes({ g: grade(s.en, t), heard: t });
+    count();
   };
 
   const speak = () => {
@@ -38,10 +48,60 @@ export default function SpeakTab({ bump, slow }: { bump: (k: GoalKey) => void; s
     setMiss(false);
     mic.start((t) => {
       if (!t) return setMiss(true);
-      setRes({ g: grade(s.en, t), heard: t });
-      count();
+      gradeText(t);
     });
   };
+
+  // Ô đọc bằng micro bàn phím: đọc xong bấm "Xong"/"Return" là tự chấm.
+  const dictBox = (
+    <div className={mic.supported ? "mt-5 border-t-2 border-dashed border-line pt-4" : "mt-4"}>
+      <label htmlFor="sType" className={mic.supported ? "mut" : "font-semibold"}>
+        {mic.supported
+          ? "Hoặc gõ / đọc bằng micro bàn phím rồi bấm Chấm điểm"
+          : ios
+            ? "Bấm vào ô → bấm 🎤 trên bàn phím (chuyển bàn phím sang English) → đọc câu → bấm Xong"
+            : "Đọc to rồi gõ lại câu anh vừa nói, hoặc dùng micro của bàn phím"}
+      </label>
+      <textarea
+        id="sType"
+        rows={ios ? 3 : 2}
+        className={`field mt-2 ${mic.supported ? "" : "text-lg"}`}
+        autoComplete="off"
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+        enterKeyHint="done"
+        placeholder={ios ? "Bấm vào đây rồi bấm 🎤 trên bàn phím" : ""}
+        value={typed}
+        onChange={(e) => setTyped(e.target.value)}
+        onBlur={() => gradeText(typed)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            (e.target as HTMLTextAreaElement).blur();
+          }
+        }}
+      />
+      <div className="mt-2 flex flex-wrap gap-2.5">
+        <button type="button" className="btn btn-y" onClick={() => gradeText(typed)}>
+          Chấm điểm
+        </button>
+        {typed && (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              setTyped("");
+              setRes(null);
+              lastGraded.current = "";
+            }}
+          >
+            Xóa, đọc lại
+          </button>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <section>
@@ -64,67 +124,11 @@ export default function SpeakTab({ bump, slow }: { bump: (k: GoalKey) => void; s
 
         {mic.listening && <div className="mt-4 min-h-11 rounded-lg bg-soft px-3 py-2.5">{mic.text || "Đang nghe…"}</div>}
         {mic.error && <p className="mt-3 text-bad">{mic.error}</p>}
-        {miss && !mic.listening && (
-          <p className="mt-3 text-bad">Máy chưa nghe được câu nào. Anh bấm Nói thử lại, hoặc dùng ô bên dưới với micro của bàn phím.</p>
-        )}
+        {miss && !mic.listening && <p className="mt-3 text-bad">Máy chưa nghe được câu nào. Anh bấm Nói thử lại, hoặc dùng ô bên dưới.</p>}
+
+        {!mic.supported && dictBox}
         {res && <GradeView g={res.g} heard={res.heard} />}
-
-        <div className="mt-5 border-t-2 border-dashed border-line pt-4">
-          <label htmlFor="sType" className="mut">
-            Hoặc đọc bằng micro bàn phím: bấm vào ô, bấm biểu tượng micro trên bàn phím, đọc câu rồi bấm Chấm điểm
-          </label>
-          <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-            <input
-              id="sType"
-              className="field"
-              autoComplete="off"
-              autoCapitalize="off"
-              value={typed}
-              onChange={(e) => setTyped(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  (e.target as HTMLInputElement).blur();
-                }
-              }}
-            />
-            <button
-              type="button"
-              className="btn btn-y"
-              onClick={() => {
-                const t = typed.trim();
-                if (!t) return;
-                setMiss(false);
-                setRes({ g: grade(s.en, t), heard: t });
-                count();
-              }}
-            >
-              Chấm điểm
-            </button>
-          </div>
-        </div>
-
-        {!mic.supported && (
-          <>
-            <p className="mut mt-4">Trình duyệt này chưa hỗ trợ mic. Mở bằng Chrome hoặc Edge để được chấm phát âm. Ở đây anh nghe, đọc to theo rồi tự chấm.</p>
-            <div className="mt-2 flex flex-wrap gap-2.5">
-              <button type="button" className="btn" onClick={() => setSelfMsg("Nghe chậm vài lần rồi đọc lại nhé.")}>
-                Chưa ổn
-              </button>
-              <button
-                type="button"
-                className="btn btn-y"
-                onClick={() => {
-                  count();
-                  setSelfMsg("Tốt, sang câu tiếp.");
-                }}
-              >
-                Đọc được rồi
-              </button>
-            </div>
-            {selfMsg && <p className="mt-2">{selfMsg}</p>}
-          </>
-        )}
+        {mic.supported && dictBox}
       </div>
       <div className="flex flex-wrap gap-2.5">
         <button type="button" className="btn" onClick={() => go(-1)}>
