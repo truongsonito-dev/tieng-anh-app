@@ -9,6 +9,7 @@ import VocabTab from "@/components/VocabTab";
 import SpeakTab from "@/components/SpeakTab";
 import DictationTab from "@/components/DictationTab";
 import ChatTab from "@/components/ChatTab";
+import SongTab from "@/components/SongTab";
 
 const ids = TABS.map((t) => t[0]);
 const readHash = (): TabId => {
@@ -72,6 +73,7 @@ export default function App() {
           {tab === "the-tu" && <VocabTab p={prog.p} setBox={prog.setBox} slow={slow} />}
           {tab === "luyen-noi" && <SpeakTab bump={prog.bump} slow={slow} />}
           {tab === "nghe-chep" && <DictationTab bump={prog.bump} slow={slow} />}
+          {tab === "bai-hat" && <SongTab songs={prog.p.songs ?? []} setSongs={prog.setSongs} bump={prog.bump} />}
           {tab === "tro-chuyen" && <ChatTab bump={prog.bump} slow={slow} />}
         </div>
       </main>

@@ -6,7 +6,8 @@ import type { GoalKey } from "./data";
 
 export type Box = { b: number; n: string }; // b: hộp Leitner 0–5, n: ngày ôn tiếp theo
 export type DayLog = Record<GoalKey, number>;
-export type Progress = { box: Record<string, Box>; log: Record<string, DayLog> };
+export type Song = { id: string; title: string; artist: string; link: string; lyrics: string; best?: number };
+export type Progress = { box: Record<string, Box>; log: Record<string, DayLog>; songs?: Song[] };
 
 const KEY = "tacv1";
 const EMPTY_DAY: DayLog = { v: 0, s: 0, d: 0, c: 0 };
@@ -16,7 +17,7 @@ function load(): Progress {
     const s = localStorage.getItem(KEY);
     if (s) {
       const o = JSON.parse(s);
-      return { box: o.box ?? {}, log: o.log ?? {} };
+      return { box: o.box ?? {}, log: o.log ?? {}, songs: o.songs ?? [] };
     }
   } catch {}
   return { box: {}, log: {} };
@@ -31,7 +32,10 @@ function merge(a: Progress, b: Progress): Progress {
     const m = log[k] ?? EMPTY_DAY;
     log[k] = { v: Math.max(m.v, v.v || 0), s: Math.max(m.s, v.s || 0), d: Math.max(m.d, v.d || 0), c: Math.max(m.c, v.c || 0) };
   }
-  return { box, log };
+  // Bài hát: gộp theo id, bản ở máy này ưu tiên
+  const songs = [...(a.songs ?? [])];
+  for (const sg of b.songs ?? []) if (!songs.some((x) => x.id === sg.id)) songs.push(sg);
+  return { box, log, songs };
 }
 
 export function useProgress() {
@@ -80,13 +84,18 @@ export function useProgress() {
       const b = remembered ? Math.min(5, old + 1) : 0;
       const day = cur.log[t] ?? EMPTY_DAY;
       return {
+        ...cur,
         box: { ...cur.box, [id]: { b, n: addDays(t, remembered ? IV[b] || 1 : 0) } },
         log: { ...cur.log, [t]: { ...day, v: day.v + 1 } },
       };
     });
   }, []);
 
-  return { p, bump, setBox, synced };
+  const setSongs = useCallback((f: (s: Song[]) => Song[]) => {
+    setP((cur) => ({ ...cur, songs: f(cur.songs ?? []) }));
+  }, []);
+
+  return { p, bump, setBox, setSongs, synced };
 }
 
 export function dayLog(p: Progress, d: string): DayLog {
