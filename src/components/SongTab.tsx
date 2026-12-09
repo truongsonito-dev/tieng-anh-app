@@ -243,6 +243,19 @@ function Practice({
           />
         )}
 
+        {player && song.link.startsWith("https://") && (
+          <div className="mt-3">
+            <a href={song.link} target="_blank" rel="noopener noreferrer" className="btn btn-pri">
+              {player.kind === "spotify" ? "Mở bằng Spotify (nghe cả bài)" : "Mở trên YouTube"}
+            </a>
+            {player.kind === "spotify" && (
+              <p className="mut mt-2">
+                Trình phát trong trang chỉ nghe được 30 giây. Bấm nút trên để phát cả bài bằng app Spotify, rồi quay lại đây điền từ, nhạc vẫn chạy nền.
+              </p>
+            )}
+          </div>
+        )}
+
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="mut">Mức:</span>
           {LEVELS.map((l) => (
