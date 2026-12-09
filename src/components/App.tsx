@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { PHASES, PLAN_DAYS, PLAN_START, TABS, type TabId } from "@/lib/data";
 import { daysBetween, today } from "@/lib/date";
-import { learnedCount, streak, useProgress } from "@/lib/progress";
+import { learnedCount, streak, studiedCount, useProgress } from "@/lib/progress";
 import HomeTab from "@/components/HomeTab";
 import VocabTab from "@/components/VocabTab";
 import SpeakTab from "@/components/SpeakTab";
@@ -48,7 +48,7 @@ export default function App() {
               Chuỗi <b className="text-yel">{streak(prog.p)}</b> ngày
             </span>
             <span className={chip}>
-              Đã thuộc <b className="text-yel">{learnedCount(prog.p)}</b> từ
+              Đã học <b className="text-yel">{studiedCount(prog.p)}</b> · thuộc chắc <b className="text-yel">{learnedCount(prog.p)}</b>
             </span>
             <button type="button" onClick={() => setSlow(!slow)} className={chip + " cursor-pointer border border-white/40"}>
               Tốc độ đọc: {slow ? "chậm" : "thường"}

@@ -119,3 +119,7 @@ export function streak(p: Progress) {
 
 export const learnedCount = (p: Progress, ids?: string[]) =>
   Object.entries(p.box).filter(([k, v]) => v.b >= 2 && (!ids || ids.includes(k))).length;
+
+/** Số thẻ đã bấm "Nhớ rồi" ít nhất 1 lần (đã học). */
+export const studiedCount = (p: Progress, ids?: string[]) =>
+  Object.entries(p.box).filter(([k, v]) => v.b >= 1 && (!ids || ids.includes(k))).length;

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { COLLOCS, DECKS, TOPICS, WORDS, type Deck, type Topic } from "@/lib/data";
 import { today } from "@/lib/date";
-import { learnedCount, type Progress } from "@/lib/progress";
+import { learnedCount, studiedCount, type Progress } from "@/lib/progress";
 import { say } from "@/lib/speech";
 import { Speaker } from "./icons";
 
@@ -122,7 +122,9 @@ export default function VocabTab({ p, setBox, slow }: { p: Progress; setBox: (id
         )}
       </div>
       <p className="mut">
-        Đã thuộc {learnedCount(p, words.map((x) => x.id))}/{words.length} {unit} · còn {queue.length} thẻ cần ôn hôm nay
+        Đã học {studiedCount(p, words.map((x) => x.id))}/{words.length} {unit} · thuộc chắc {learnedCount(p, words.map((x) => x.id))} · còn {queue.length} thẻ cần ôn hôm nay
+        <br />
+        “Thuộc chắc” là thẻ anh nhớ được ở 2 lần ôn khác ngày. Thẻ học hôm nay sẽ quay lại ôn vào ngày mai.
       </p>
     </section>
   );
