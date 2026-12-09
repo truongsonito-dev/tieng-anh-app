@@ -1,18 +1,22 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { TOPICS, WORDS, type Topic } from "@/lib/data";
+import { COLLOCS, DECKS, TOPICS, WORDS, type Deck, type Topic } from "@/lib/data";
 import { today } from "@/lib/date";
 import { learnedCount, type Progress } from "@/lib/progress";
 import { say } from "@/lib/speech";
 import { Speaker } from "./icons";
 
 export default function VocabTab({ p, setBox, slow }: { p: Progress; setBox: (id: string, ok: boolean) => void; slow: boolean }) {
+  const [deck, setDeck] = useState<Deck>("word");
   const [topic, setTopic] = useState<Topic | "all">("all");
   const [flipped, setFlipped] = useState(false);
   const [curId, setCurId] = useState<string | null>(null);
 
-  const words = useMemo(() => WORDS.filter((w) => topic === "all" || w.t === topic), [topic]);
+  const words = useMemo(() => (deck === "word" ? WORDS : COLLOCS).filter((w) => topic === "all" || w.t === topic), [deck, topic]);
+  // Bộ Cụm từ không có nhóm Du lịch
+  const topicList = (Object.entries(TOPICS) as [Topic, string][]).filter(([k]) => (deck === "word" ? WORDS : COLLOCS).some((w) => w.t === k));
+  const unit = deck === "word" ? "từ" : "cụm";
   const t = today();
   const queue = [...words.filter((w) => p.box[w.id] && p.box[w.id].n <= t), ...words.filter((w) => !p.box[w.id])];
   const w = queue.find((x) => x.id === curId) ?? queue[0];
@@ -27,8 +31,25 @@ export default function VocabTab({ p, setBox, slow }: { p: Progress; setBox: (id
 
   return (
     <section>
+      <div className="mb-2 flex flex-wrap gap-2">
+        {DECKS.map(([k, v]) => (
+          <button
+            key={k}
+            type="button"
+            className={`btn ${deck === k ? "btn-y" : ""}`}
+            onClick={() => {
+              setDeck(k);
+              setTopic("all");
+              setCurId(null);
+              setFlipped(false);
+            }}
+          >
+            {v}
+          </button>
+        ))}
+      </div>
       <div className="mb-3 flex flex-wrap gap-2">
-        {([["all", "Tất cả"], ...Object.entries(TOPICS)] as [Topic | "all", string][]).map(([k, v]) => (
+        {([["all", "Tất cả"], ...topicList] as [Topic | "all", string][]).map(([k, v]) => (
           <button
             key={k}
             type="button"
@@ -60,7 +81,7 @@ export default function VocabTab({ p, setBox, slow }: { p: Progress; setBox: (id
           <>
             <span className="rounded-md bg-soft px-2 py-0.5 text-[13px]">{TOPICS[w.t]}</span>
             <p className="head mt-3.5 mb-1 text-[clamp(36px,7vw,52px)]">{w.en}</p>
-            <p className="text-[17px] text-mut">{w.ipa}</p>
+            {w.ipa ? <p className="text-[17px] text-mut">{w.ipa}</p> : <p className="text-[17px] text-mut">Cụm từ đi kèm</p>}
             <div className="mt-3 flex flex-wrap gap-2.5">
               <button type="button" className="btn btn-pri" onClick={() => say(w.en, slow)}>
                 <Speaker /> Nghe
@@ -101,7 +122,7 @@ export default function VocabTab({ p, setBox, slow }: { p: Progress; setBox: (id
         )}
       </div>
       <p className="mut">
-        Đã thuộc {learnedCount(p, words.map((x) => x.id))}/{words.length} từ · còn {queue.length} thẻ cần ôn hôm nay
+        Đã thuộc {learnedCount(p, words.map((x) => x.id))}/{words.length} {unit} · còn {queue.length} thẻ cần ôn hôm nay
       </p>
     </section>
   );

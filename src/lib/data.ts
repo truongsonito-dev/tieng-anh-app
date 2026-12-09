@@ -11,6 +11,12 @@ export const TOPICS: Record<Topic, string> = {
 
 export type Word = { id: string; en: string; ipa: string; vi: string; ex: string; t: Topic };
 
+export type Deck = "word" | "colloc";
+export const DECKS: [Deck, string][] = [
+  ["word", "Từ đơn"],
+  ["colloc", "Cụm từ"],
+];
+
 // id cố định để tiến độ đã lưu không bị lệch khi thêm từ mới: luôn thêm vào CUỐI mảng.
 const RAW: [string, string, string, string, Topic][] = [
   ["foundation", "/faʊnˈdeɪʃn/", "móng nhà", "The foundation needs three more days.", "site"],
@@ -52,6 +58,56 @@ const RAW: [string, string, string, string, Topic][] = [
 ];
 
 export const WORDS: Word[] = RAW.map((a, i) => ({ id: "w" + i, en: a[0], ipa: a[1], vi: a[2], ex: a[3], t: a[4] }));
+
+// Cụm từ đi kèm (collocation): học nguyên cụm để nói tự nhiên.
+// id dạng "c0", "c1"... Thêm cụm mới vào CUỐI mảng.
+const RAW_COLLOC: [string, string, string, Topic][] = [
+  // Công trường
+  ["pour concrete", "đổ bê tông", "We will pour concrete for the slab tomorrow.", "site"],
+  ["lay bricks", "xây gạch", "The workers are laying bricks on the second floor.", "site"],
+  ["tie rebar", "buộc thép", "Please tie the rebar before the inspection.", "site"],
+  ["set up scaffolding", "dựng giàn giáo", "We need to set up scaffolding around the house.", "site"],
+  ["remove the formwork", "tháo cốp pha", "We can remove the formwork after seven days.", "site"],
+  ["dig the foundation", "đào móng", "The excavator will dig the foundation this week.", "site"],
+  ["level the ground", "san phẳng mặt bằng", "First, we level the ground and compact it.", "site"],
+  ["take measurements", "đo đạc", "I came to take measurements for the stairs.", "site"],
+  ["apply waterproofing", "làm chống thấm", "We apply waterproofing on the roof and bathrooms.", "site"],
+  ["install the windows", "lắp cửa sổ", "The team will install the windows next Monday.", "site"],
+  ["paint the walls", "sơn tường", "We paint the walls after the plaster is dry.", "site"],
+  ["check the quality", "kiểm tra chất lượng", "I check the quality of the concrete every day.", "site"],
+  ["follow safety rules", "tuân thủ an toàn", "Everyone must follow safety rules on site.", "site"],
+  ["wear a helmet", "đội mũ bảo hộ", "Please wear a helmet when you enter the site.", "site"],
+  ["deliver materials", "giao vật tư", "The supplier will deliver materials at 7 a.m.", "site"],
+  // Làm việc với khách
+  ["sign a contract", "ký hợp đồng", "We can sign the contract this Friday.", "biz"],
+  ["pay a deposit", "đặt cọc", "You pay a deposit of thirty percent first.", "biz"],
+  ["make a payment", "thanh toán", "The next payment is due after the roof is finished.", "biz"],
+  ["send a quotation", "gửi báo giá", "I will send you a quotation tomorrow morning.", "biz"],
+  ["give an estimate", "đưa ra ước tính", "I can give you a rough estimate today.", "biz"],
+  ["meet the deadline", "kịp hạn", "Don't worry, we will meet the deadline.", "biz"],
+  ["fall behind schedule", "chậm tiến độ", "We fell behind schedule because of the rain.", "biz"],
+  ["make a site visit", "đi xem công trình", "Would you like to make a site visit this weekend?", "biz"],
+  ["raise a concern", "nêu vấn đề, băn khoăn", "The owner raised a concern about the cracks.", "biz"],
+  ["solve a problem", "giải quyết vấn đề", "We solved the problem with the drainage.", "biz"],
+  ["make a change", "thay đổi", "Can we make a change to the kitchen design?", "biz"],
+  ["stay within budget", "trong ngân sách", "We will try to stay within your budget.", "biz"],
+  ["hand over the house", "bàn giao nhà", "We plan to hand over the house in June.", "biz"],
+  ["keep you updated", "cập nhật cho anh/chị", "I will keep you updated every week.", "biz"],
+  // Giao tiếp hằng ngày
+  ["make an appointment", "đặt hẹn", "I would like to make an appointment for Tuesday.", "day"],
+  ["have a meeting", "họp", "We have a meeting with the client at ten.", "day"],
+  ["take a break", "nghỉ giải lao", "Let's take a break for fifteen minutes.", "day"],
+  ["make a phone call", "gọi điện", "I need to make a phone call to the supplier.", "day"],
+  ["give someone a ride", "chở ai đó", "I can give you a ride to the site.", "day"],
+  ["catch up later", "nói chuyện sau", "I'm busy now. Can we catch up later?", "day"],
+  ["do me a favor", "giúp tôi một việc", "Could you do me a favor and check the drawings?", "day"],
+  ["make sense", "hợp lý, dễ hiểu", "Your idea makes sense to me.", "day"],
+  ["pay attention", "chú ý", "Please pay attention to the electrical wires.", "day"],
+  ["have a look", "xem qua", "Can you have a look at this crack?", "day"],
+  ["run late", "bị trễ", "Sorry, I'm running late. I'll be there in ten minutes.", "day"],
+];
+
+export const COLLOCS: Word[] = RAW_COLLOC.map((a, i) => ({ id: "c" + i, en: a[0], ipa: "", vi: a[1], ex: a[2], t: a[3] }));
 
 export type Sentence = { en: string; vi: string };
 
