@@ -52,6 +52,14 @@ Trên điện thoại: mở link → menu trình duyệt → **Thêm vào màn h
 
 Không cấu hình thì tiến độ chỉ lưu trong trình duyệt đang dùng.
 
+## Chấm phát âm bằng Azure (tùy chọn)
+
+1. Tạo **Speech service** trên portal.azure.com, chọn gói **Free F0** (5 giờ âm thanh miễn phí mỗi tháng, hết thì tạm dừng, không tự trừ tiền).
+2. Vào **Keys and Endpoint**, lấy **KEY 1** và **Location/Region**.
+3. Thêm biến `AZURE_SPEECH_KEY` và `AZURE_SPEECH_REGION` vào `.env.local` và Vercel, rồi Redeploy.
+
+Có Azure thì tab Luyện nói hiện nút **Ghi âm & chấm**: điểm phát âm, độ trôi chảy, điểm từng chữ và từng âm. Chạy được cả trên iPhone.
+
 ## Thêm nội dung
 
 Mọi từ vựng, câu mẫu, tình huống AI, lộ trình nằm trong `src/lib/data.ts`.

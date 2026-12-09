@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SENTENCES, type GoalKey } from "@/lib/data";
 import { grade, type Graded } from "@/lib/grade";
 import { isIOS, say, useMic } from "@/lib/speech";
+import AzureAssess from "./AzureAssess";
 import GradeView from "./GradeView";
 import PronounceTips from "./PronounceTips";
 import TopicChips, { type TopicSel } from "./TopicChips";
@@ -21,6 +22,14 @@ export default function SpeakTab({ bump, slow }: { bump: (k: GoalKey) => void; s
   const lastGraded = useRef("");
   const mic = useMic();
   const s = list[i] ?? list[0];
+  // Có cấu hình Azure trên server thì dùng ghi âm + chấm phát âm thật
+  const [azure, setAzure] = useState(false);
+  useEffect(() => {
+    fetch("/api/assess")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((o) => setAzure(!!o?.enabled))
+      .catch(() => {});
+  }, []);
 
   const count = () => {
     if (!done.current.has(s.en)) {
@@ -134,25 +143,38 @@ export default function SpeakTab({ bump, slow }: { bump: (k: GoalKey) => void; s
           <button type="button" className="btn btn-pri" onClick={() => say(s.en, slow)}>
             <Speaker /> Nghe mẫu
           </button>
-          {mic.supported && (
+          {mic.supported && !azure && (
             <button type="button" className={`btn ${mic.listening ? "btn-live" : "btn-y"}`} onClick={speak}>
               <Mic /> {mic.listening ? "Dừng" : "Nói"}
             </button>
           )}
         </div>
 
-        {mic.listening && <div className="mt-4 min-h-11 rounded-lg bg-soft px-3 py-2.5">{mic.text || "Đang nghe…"}</div>}
-        {mic.error && <p className="mt-3 text-bad">{mic.error}</p>}
-        {miss && !mic.listening && <p className="mt-3 text-bad">Máy chưa nghe được câu nào. Anh bấm Nói thử lại, hoặc dùng ô bên dưới.</p>}
-
-        {!mic.supported && dictBox}
-        {res && (
+        {azure ? (
           <>
-            <GradeView g={res.g} heard={res.heard} />
-            <PronounceTips key={s.en + "|" + res.heard} sentence={s.en} heard={res.heard} g={res.g} />
+            <AzureAssess key={s.en} sentence={s.en} onScored={count} />
+            <details className="mt-5 border-t-2 border-dashed border-line pt-3">
+              <summary className="mut cursor-pointer">Cách khác: gõ hoặc micro bàn phím (chỉ so chữ)</summary>
+              {dictBox}
+              {res && <GradeView g={res.g} heard={res.heard} />}
+            </details>
+          </>
+        ) : (
+          <>
+            {mic.listening && <div className="mt-4 min-h-11 rounded-lg bg-soft px-3 py-2.5">{mic.text || "Đang nghe…"}</div>}
+            {mic.error && <p className="mt-3 text-bad">{mic.error}</p>}
+            {miss && !mic.listening && <p className="mt-3 text-bad">Máy chưa nghe được câu nào. Anh bấm Nói thử lại, hoặc dùng ô bên dưới.</p>}
+
+            {!mic.supported && dictBox}
+            {res && (
+              <>
+                <GradeView g={res.g} heard={res.heard} />
+                <PronounceTips key={s.en + "|" + res.heard} sentence={s.en} heard={res.heard} g={res.g} />
+              </>
+            )}
+            {mic.supported && dictBox}
           </>
         )}
-        {mic.supported && dictBox}
       </div>
       <div className="flex flex-wrap gap-2.5">
         <button type="button" className="btn" onClick={() => go(-1)}>
