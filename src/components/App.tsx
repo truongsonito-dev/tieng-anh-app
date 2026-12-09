@@ -71,7 +71,7 @@ export default function App() {
       <main className="px-[max(5vw,16px)] pt-6 pb-12">
         <div className="mx-auto max-w-[860px]">
           {tab === "hom-nay" && <HomeTab p={prog.p} day={day} synced={prog.synced} />}
-          {tab === "the-tu" && <VocabTab p={prog.p} setBox={prog.setBox} slow={slow} />}
+          {tab === "the-tu" && <VocabTab p={prog.p} setBox={prog.setBox} setMine={prog.setMine} setCfg={prog.setCfg} slow={slow} />}
           {tab === "luyen-noi" && <SpeakTab bump={prog.bump} slow={slow} />}
           {tab === "nghe-chep" && <DictationTab bump={prog.bump} slow={slow} />}
           {tab === "kiem-tra" && <QuizTab p={prog.p} setBox={prog.setBox} slow={slow} />}

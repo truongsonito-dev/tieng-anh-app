@@ -2,12 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { addDays, today } from "./date";
-import type { GoalKey } from "./data";
+import type { GoalKey, Word } from "./data";
 
-export type Box = { b: number; n: string }; // b: hộp Leitner 0–5, n: ngày ôn tiếp theo
+export type Box = { b: number; n: string; f?: string }; // b: hộp Leitner 0–5, n: ngày ôn tiếp theo, f: ngày học lần đầu
 export type DayLog = Record<GoalKey, number>;
 export type Song = { id: string; title: string; artist: string; link: string; lyrics: string; best?: number };
-export type Progress = { box: Record<string, Box>; log: Record<string, DayLog>; songs?: Song[] };
+export type Cfg = { newPerDay?: number };
+export type Progress = { box: Record<string, Box>; log: Record<string, DayLog>; songs?: Song[]; mine?: Word[]; cfg?: Cfg };
+
+export const DEFAULT_NEW_PER_DAY = 10;
 
 const KEY = "tacv1";
 const EMPTY_DAY: DayLog = { v: 0, s: 0, d: 0, c: 0 };
@@ -17,7 +20,7 @@ function load(): Progress {
     const s = localStorage.getItem(KEY);
     if (s) {
       const o = JSON.parse(s);
-      return { box: o.box ?? {}, log: o.log ?? {}, songs: o.songs ?? [] };
+      return { box: o.box ?? {}, log: o.log ?? {}, songs: o.songs ?? [], mine: o.mine ?? [], cfg: o.cfg ?? {} };
     }
   } catch {}
   return { box: {}, log: {} };
@@ -35,7 +38,10 @@ function merge(a: Progress, b: Progress): Progress {
   // Bài hát: gộp theo id, bản ở máy này ưu tiên
   const songs = [...(a.songs ?? [])];
   for (const sg of b.songs ?? []) if (!songs.some((x) => x.id === sg.id)) songs.push(sg);
-  return { box, log, songs };
+  // Từ của tôi: gộp theo id
+  const mine = [...(a.mine ?? [])];
+  for (const w of b.mine ?? []) if (!mine.some((x) => x.id === w.id)) mine.push(w);
+  return { box, log, songs, mine, cfg: { ...(b.cfg ?? {}), ...(a.cfg ?? {}) } };
 }
 
 export function useProgress() {
@@ -85,7 +91,7 @@ export function useProgress() {
       const day = cur.log[t] ?? EMPTY_DAY;
       return {
         ...cur,
-        box: { ...cur.box, [id]: { b, n: addDays(t, remembered ? IV[b] || 1 : 0) } },
+        box: { ...cur.box, [id]: { b, n: addDays(t, remembered ? IV[b] || 1 : 0), f: cur.box[id]?.f ?? (cur.box[id] ? undefined : t) } },
         log: { ...cur.log, [t]: { ...day, v: day.v + 1 } },
       };
     });
@@ -95,7 +101,15 @@ export function useProgress() {
     setP((cur) => ({ ...cur, songs: f(cur.songs ?? []) }));
   }, []);
 
-  return { p, bump, setBox, setSongs, synced };
+  const setMine = useCallback((f: (m: Word[]) => Word[]) => {
+    setP((cur) => ({ ...cur, mine: f(cur.mine ?? []) }));
+  }, []);
+
+  const setCfg = useCallback((c: Cfg) => {
+    setP((cur) => ({ ...cur, cfg: { ...(cur.cfg ?? {}), ...c } }));
+  }, []);
+
+  return { p, bump, setBox, setSongs, setMine, setCfg, synced };
 }
 
 export function dayLog(p: Progress, d: string): DayLog {
@@ -123,3 +137,7 @@ export const learnedCount = (p: Progress, ids?: string[]) =>
 /** Số thẻ đã bấm "Nhớ rồi" ít nhất 1 lần (đã học). */
 export const studiedCount = (p: Progress, ids?: string[]) =>
   Object.entries(p.box).filter(([k, v]) => v.b >= 1 && (!ids || ids.includes(k))).length;
+
+/** Số thẻ học lần đầu trong ngày hôm nay. */
+// (không tính "Từ của tôi", id bắt đầu bằng "u")
+export const newToday = (p: Progress) => Object.entries(p.box).filter(([k, v]) => v.f === today() && !k.startsWith("u")).length;

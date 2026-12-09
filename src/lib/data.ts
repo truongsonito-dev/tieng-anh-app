@@ -1,20 +1,31 @@
+import { M1_COLLOCS, M1_SENTENCES, M1_WORDS } from "./content/month1";
+
 // Nội dung học: thêm từ / câu / tình huống mới ngay trong file này.
 
-export type Topic = "site" | "day" | "biz" | "trv";
+export type Topic = "site" | "day" | "biz" | "trv" | "greet" | "num" | "fam" | "food" | "home" | "verb" | "adj" | "mine";
 
 export const TOPICS: Record<Topic, string> = {
   site: "Công trường",
   day: "Giao tiếp",
   biz: "Khách hàng",
   trv: "Du lịch",
+  greet: "Chào hỏi",
+  num: "Số, giờ, tiền",
+  fam: "Gia đình",
+  food: "Ăn uống",
+  home: "Nhà cửa",
+  verb: "Động từ",
+  adj: "Tính từ",
+  mine: "Của tôi",
 };
 
 export type Word = { id: string; en: string; ipa: string; vi: string; ex: string; t: Topic };
 
-export type Deck = "word" | "colloc";
+export type Deck = "word" | "colloc" | "mine";
 export const DECKS: [Deck, string][] = [
   ["word", "Từ đơn"],
   ["colloc", "Cụm từ"],
+  ["mine", "Của tôi"],
 ];
 
 // id cố định để tiến độ đã lưu không bị lệch khi thêm từ mới: luôn thêm vào CUỐI mảng.
@@ -57,7 +68,12 @@ const RAW: [string, string, string, string, Topic][] = [
   ["receipt", "/rɪˈsiːt/", "hóa đơn, biên lai", "Can I have a receipt, please?", "trv"],
 ];
 
-export const WORDS: Word[] = RAW.map((a, i) => ({ id: "w" + i, en: a[0], ipa: a[1], vi: a[2], ex: a[3], t: a[4] }));
+const BASE_WORDS: Word[] = RAW.map((a, i) => ({ id: "w" + i, en: a[0], ipa: a[1], vi: a[2], ex: a[3], t: a[4] }));
+// Từ tháng 1 (id "m1w0"...), bỏ những từ đã có trong bộ gốc
+const M1W: Word[] = M1_WORDS.map((a, i) => ({ id: "m1w" + i, en: a[0], ipa: a[1], vi: a[2], ex: a[3], t: a[4] })).filter(
+  (w) => !BASE_WORDS.some((b) => b.en === w.en),
+);
+export const WORDS: Word[] = [...BASE_WORDS, ...M1W];
 
 // Cụm từ đi kèm (collocation): học nguyên cụm để nói tự nhiên.
 // id dạng "c0", "c1"... Thêm cụm mới vào CUỐI mảng.
@@ -107,12 +123,18 @@ const RAW_COLLOC: [string, string, string, Topic][] = [
   ["run late", "bị trễ", "Sorry, I'm running late. I'll be there in ten minutes.", "day"],
 ];
 
-export const COLLOCS: Word[] = RAW_COLLOC.map((a, i) => ({ id: "c" + i, en: a[0], ipa: "", vi: a[1], ex: a[2], t: a[3] }));
+const BASE_COLLOCS: Word[] = RAW_COLLOC.map((a, i) => ({ id: "c" + i, en: a[0], ipa: "", vi: a[1], ex: a[2], t: a[3] }));
+const M1C: Word[] = M1_COLLOCS.map((a, i) => ({ id: "m1c" + i, en: a[0], ipa: "", vi: a[1], ex: a[2], t: a[3] })).filter(
+  (w) => !BASE_COLLOCS.some((b) => b.en === w.en),
+);
+export const COLLOCS: Word[] = [...BASE_COLLOCS, ...M1C];
+export const COLLOC_IDS = new Set(COLLOCS.map((w) => w.id));
 
-export type STopic = "chao" | "ngay" | "an" | "gd" | "di" | "viec";
+export type STopic = "chao" | "so" | "ngay" | "an" | "gd" | "di" | "viec";
 
 export const S_TOPICS: Record<STopic, string> = {
   chao: "Chào hỏi",
+  so: "Số, giờ, tiền",
   ngay: "Hằng ngày",
   an: "Ăn uống, mua sắm",
   gd: "Gia đình, sở thích",
@@ -190,7 +212,10 @@ export const SENTENCES: Sentence[] = (
     ["Is there anything else you want to change?", "Anh còn muốn thay đổi gì nữa không?", "viec"],
     ["The total cost depends on the materials you choose.", "Tổng chi phí tùy vào vật liệu anh chọn.", "viec"],
   ] as [string, string, STopic][]
-).map(([en, vi, t]) => ({ en, vi, t }));
+)
+  .concat(M1_SENTENCES)
+  .filter(([en], i, all) => all.findIndex((x) => x[0] === en) === i) // bỏ câu trùng
+  .map(([en, vi, t]) => ({ en, vi, t }));
 
 export type Scenario = { title: string; desc: string; role: string; opener: string };
 

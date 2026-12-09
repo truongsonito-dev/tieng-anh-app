@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { COLLOCS, WORDS, type Word } from "@/lib/data";
+import { COLLOC_IDS, COLLOCS, WORDS, type Word } from "@/lib/data";
 import type { Progress } from "@/lib/progress";
 import { say } from "@/lib/speech";
 import { Speaker } from "./icons";
@@ -56,7 +56,7 @@ function makeQuestion(w: Word, all: Word[]): Q {
 /* ---------- Giao diện ---------- */
 
 type Src = "studied" | "all";
-type Deck = "word" | "colloc" | "both";
+type Deck = "word" | "colloc" | "mine" | "both";
 type Ans = { q: Q; given: string; ok: boolean };
 
 const N = 10;
@@ -70,14 +70,15 @@ export default function QuizTab({ p, setBox, slow }: { p: Progress; setBox: (id:
   const [typed, setTyped] = useState("");
   const [answers, setAnswers] = useState<Ans[]>([]);
 
-  const deckWords = deck === "word" ? WORDS : deck === "colloc" ? COLLOCS : [...WORDS, ...COLLOCS];
+  const mine = p.mine ?? [];
+  const deckWords = deck === "word" ? WORDS : deck === "colloc" ? COLLOCS : deck === "mine" ? mine : [...WORDS, ...COLLOCS, ...mine];
   const studied = deckWords.filter((w) => p.box[w.id]);
   const pool = src === "studied" ? studied : deckWords;
 
   const startQuiz = () => {
     const chosen = shuffle(pool).slice(0, N);
     // Câu hỏi về từ đơn lấy đáp án nhiễu từ từ đơn, cụm từ lấy từ cụm từ
-    const list = chosen.map((w) => makeQuestion(w, w.id.startsWith("c") ? COLLOCS : WORDS));
+    const list = chosen.map((w) => makeQuestion(w, COLLOC_IDS.has(w.id) ? COLLOCS : mine.some((m) => m.id === w.id) && mine.length >= 4 ? mine : WORDS));
     setQs(list);
     if (list[0]?.type === "listen") say(list[0].w.en, slow);
     setK(0);
@@ -108,9 +109,10 @@ export default function QuizTab({ p, setBox, slow }: { p: Progress; setBox: (id:
           <div className="mt-1 flex flex-wrap gap-2">
             {(
               [
-                ["both", "Cả hai"],
+                ["both", "Tất cả bộ"],
                 ["word", "Từ đơn"],
                 ["colloc", "Cụm từ"],
+                ["mine", "Của tôi"],
               ] as [Deck, string][]
             ).map(([d, l]) => (
               <button key={d} type="button" className={chip(deck === d)} onClick={() => setDeck(d)}>
