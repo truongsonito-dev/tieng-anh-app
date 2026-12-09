@@ -1,0 +1,143 @@
+// Nội dung học: thêm từ / câu / tình huống mới ngay trong file này.
+
+export type Topic = "site" | "day" | "biz" | "trv";
+
+export const TOPICS: Record<Topic, string> = {
+  site: "Công trường",
+  day: "Giao tiếp",
+  biz: "Khách hàng",
+  trv: "Du lịch",
+};
+
+export type Word = { id: string; en: string; ipa: string; vi: string; ex: string; t: Topic };
+
+// id cố định để tiến độ đã lưu không bị lệch khi thêm từ mới: luôn thêm vào CUỐI mảng.
+const RAW: [string, string, string, string, Topic][] = [
+  ["foundation", "/faʊnˈdeɪʃn/", "móng nhà", "The foundation needs three more days.", "site"],
+  ["column", "/ˈkɑːləm/", "cột", "We are pouring the columns today.", "site"],
+  ["beam", "/biːm/", "dầm", "The beam is twenty centimeters wide.", "site"],
+  ["slab", "/slæb/", "sàn bê tông", "We will cast the second-floor slab next week.", "site"],
+  ["rebar", "/ˈriːbɑːr/", "thép cốt bê tông", "Please check the rebar before pouring.", "site"],
+  ["formwork", "/ˈfɔːrmwɜːrk/", "cốp pha", "The formwork will be removed after seven days.", "site"],
+  ["concrete", "/ˈkɑːŋkriːt/", "bê tông", "The concrete truck arrives at eight.", "site"],
+  ["brick", "/brɪk/", "gạch xây", "We need ten thousand bricks.", "site"],
+  ["plaster", "/ˈplæstər/", "vữa trát, trát tường", "The plaster is still wet.", "site"],
+  ["tile", "/taɪl/", "gạch ốp lát", "Which tiles do you like for the kitchen?", "site"],
+  ["waterproofing", "/ˈwɔːtərpruːfɪŋ/", "chống thấm", "Waterproofing is very important for the roof.", "site"],
+  ["scaffolding", "/ˈskæfəldɪŋ/", "giàn giáo", "Be careful on the scaffolding.", "site"],
+  ["drawing", "/ˈdrɔːɪŋ/", "bản vẽ", "Can I see the drawings, please?", "site"],
+  ["worker", "/ˈwɜːrkər/", "thợ, công nhân", "We have twelve workers on site.", "site"],
+  ["schedule", "/ˈskedʒuːl/", "lịch, tiến độ", "We are on schedule.", "day"],
+  ["appointment", "/əˈpɔɪntmənt/", "cuộc hẹn", "I have an appointment at ten.", "day"],
+  ["weather", "/ˈweðər/", "thời tiết", "The weather is bad today.", "day"],
+  ["delay", "/dɪˈleɪ/", "chậm trễ", "Sorry for the delay.", "day"],
+  ["available", "/əˈveɪləbl/", "rảnh, có sẵn", "Are you available tomorrow?", "day"],
+  ["recommend", "/ˌrekəˈmend/", "đề xuất, khuyên", "I recommend this color.", "day"],
+  ["appreciate", "/əˈpriːʃieɪt/", "cảm kích", "I really appreciate your help.", "day"],
+  ["busy", "/ˈbɪzi/", "bận", "I am busy this morning.", "day"],
+  ["client", "/ˈklaɪənt/", "khách hàng", "My client wants a bigger kitchen.", "biz"],
+  ["contractor", "/ˈkɑːntræktər/", "nhà thầu", "I am a building contractor.", "biz"],
+  ["contract", "/ˈkɑːntrækt/", "hợp đồng", "Please read the contract carefully.", "biz"],
+  ["quotation", "/kwoʊˈteɪʃn/", "bảng báo giá", "I will send you the quotation tonight.", "biz"],
+  ["estimate", "/ˈestɪmət/", "ước tính, dự toán", "This is only an estimate.", "biz"],
+  ["deposit", "/dɪˈpɑːzɪt/", "tiền đặt cọc", "The deposit is thirty percent.", "biz"],
+  ["budget", "/ˈbʌdʒɪt/", "ngân sách", "What is your budget?", "biz"],
+  ["deadline", "/ˈdedlaɪn/", "hạn chót", "The deadline is the end of June.", "biz"],
+  ["progress", "/ˈprɑːɡres/", "tiến độ, tiến triển", "Let me show you the progress.", "biz"],
+  ["handover", "/ˈhændoʊvər/", "bàn giao", "The handover will be in July.", "biz"],
+  ["reservation", "/ˌrezərˈveɪʃn/", "đặt chỗ", "I have a reservation for two nights.", "trv"],
+  ["departure", "/dɪˈpɑːrtʃər/", "khởi hành", "The departure time is 6 a.m.", "trv"],
+  ["luggage", "/ˈlʌɡɪdʒ/", "hành lý", "Where can I leave my luggage?", "trv"],
+  ["receipt", "/rɪˈsiːt/", "hóa đơn, biên lai", "Can I have a receipt, please?", "trv"],
+];
+
+export const WORDS: Word[] = RAW.map((a, i) => ({ id: "w" + i, en: a[0], ipa: a[1], vi: a[2], ex: a[3], t: a[4] }));
+
+export type Sentence = { en: string; vi: string };
+
+export const SENTENCES: Sentence[] = [
+  ["Nice to meet you. I am Son, the contractor.", "Rất vui được gặp anh. Tôi là Sơn, nhà thầu."],
+  ["We will pour the concrete on Monday morning.", "Chúng tôi sẽ đổ bê tông vào sáng thứ Hai."],
+  ["The foundation is finished, and we are working on the columns.", "Móng đã xong, chúng tôi đang làm cột."],
+  ["Could you send me the drawings by email?", "Anh gửi giúp tôi bản vẽ qua email được không?"],
+  ["The project will take about six months.", "Công trình sẽ mất khoảng sáu tháng."],
+  ["Sorry, could you say that again more slowly?", "Xin lỗi, anh nói lại chậm hơn được không?"],
+  ["We need to check the waterproofing before tiling.", "Cần kiểm tra chống thấm trước khi lát gạch."],
+  ["It is raining, so we have to stop work today.", "Trời mưa nên hôm nay phải nghỉ."],
+  ["Let us meet at the site at nine o'clock.", "Hẹn gặp ở công trình lúc chín giờ."],
+  ["Do you prefer a modern style or a classic style?", "Anh thích phong cách hiện đại hay cổ điển?"],
+  ["The house has three bedrooms and two bathrooms.", "Nhà có ba phòng ngủ và hai phòng tắm."],
+  ["I have been working in construction for fifteen years.", "Tôi làm xây dựng được mười lăm năm rồi."],
+  ["Please sign the contract and pay the first deposit.", "Anh vui lòng ký hợp đồng và đặt cọc đợt đầu."],
+  ["The workers will finish the second floor next week.", "Thợ sẽ xong tầng hai vào tuần sau."],
+  ["Is there anything else you want to change?", "Anh còn muốn thay đổi gì nữa không?"],
+  ["What time does the store open?", "Cửa hàng mấy giờ mở cửa?"],
+  ["I would like a coffee with milk, please.", "Cho tôi một ly cà phê sữa."],
+  ["How long does it take to get to the airport?", "Đi đến sân bay mất bao lâu?"],
+  ["The total cost depends on the materials you choose.", "Tổng chi phí tùy vào vật liệu anh chọn."],
+  ["Thank you for your time. See you tomorrow.", "Cảm ơn anh đã dành thời gian. Hẹn gặp ngày mai."],
+].map(([en, vi]) => ({ en, vi }));
+
+export type Scenario = { title: string; desc: string; role: string; opener: string };
+
+export const SCENARIOS: Scenario[] = [
+  {
+    title: "Chủ nhà đến xem công trình",
+    desc: "AI đóng vai David, chủ nhà người Úc, đến hỏi tiến độ căn nhà anh đang xây.",
+    role: "David, an Australian homeowner visiting his house under construction in Vung Tau. You ask the contractor about progress, problems, schedule and costs.",
+    opener: "Hi Son! Good to see you. How is my house going this week?",
+  },
+  {
+    title: "Báo giá xây nhà",
+    desc: "AI là khách nước ngoài muốn xây nhà phố 5x18m, hỏi giá và thời gian.",
+    role: "Emma, a foreign client who wants to build a 5x18 meter townhouse with two floors. You ask about price, time, materials and payment.",
+    opener: "Hello, I want to build a house on a 5 by 18 meter lot. Can you help me?",
+  },
+  {
+    title: "Quán cà phê",
+    desc: "AI là nhân viên quán cà phê, anh gọi đồ uống và nói chuyện xã giao.",
+    role: "a friendly barista at a coffee shop. Take the order and make small talk.",
+    opener: "Good morning! What can I get for you today?",
+  },
+  {
+    title: "Sân bay",
+    desc: "AI là nhân viên làm thủ tục ở sân bay.",
+    role: "an airline check-in staff member at the airport. Ask for passport, luggage and seat preference.",
+    opener: "Good afternoon. Where are you flying to today?",
+  },
+  {
+    title: "Nói chuyện tự do",
+    desc: "AI là bạn nói chuyện, hỏi về một ngày của anh, công việc, gia đình, sở thích.",
+    role: "a friendly English tutor chatting about the learner's day, work, family and hobbies.",
+    opener: "Hi Son! How was your day today?",
+  },
+];
+
+export const PHASES: [string, string][] = [
+  ["Tháng 1", "Phát âm và câu nền tảng: chào hỏi, giới thiệu bản thân, số, giờ"],
+  ["Tháng 2", "Giao tiếp hằng ngày: hẹn gặp, gọi điện, mua bán, chỉ đường"],
+  ["Tháng 3", "Nói về công việc: nghề xây dựng, quy trình, vật liệu"],
+  ["Tháng 4", "Làm việc với khách: báo giá, hợp đồng, tiến độ, xử lý vấn đề"],
+  ["Tháng 5", "Trình bày dài hơn: kể chuyện, giải thích bản vẽ, thuyết phục"],
+  ["Tháng 6", "Hội thoại tự do: nói liên tục 3–5 phút, sửa lỗi phản xạ"],
+];
+
+export const PLAN_START = "2026-12-03";
+export const PLAN_DAYS = 180;
+
+export type GoalKey = "v" | "s" | "d" | "c";
+export const GOALS: Record<GoalKey, { n: number; label: string; tab: TabId }> = {
+  v: { n: 15, label: "Ôn thẻ từ", tab: "the-tu" },
+  s: { n: 5, label: "Luyện nói theo câu mẫu", tab: "luyen-noi" },
+  d: { n: 5, label: "Nghe chép chính tả", tab: "nghe-chep" },
+  c: { n: 6, label: "Trò chuyện với AI (lượt nói)", tab: "tro-chuyen" },
+};
+
+export type TabId = "hom-nay" | "the-tu" | "luyen-noi" | "nghe-chep" | "tro-chuyen";
+export const TABS: [TabId, string][] = [
+  ["hom-nay", "Hôm nay"],
+  ["the-tu", "Thẻ từ"],
+  ["luyen-noi", "Luyện nói"],
+  ["nghe-chep", "Nghe chép"],
+  ["tro-chuyen", "Trò chuyện AI"],
+];

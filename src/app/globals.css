@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+/* Xanh bản vẽ + vàng an toàn */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#eef3f9, #071627);
+  --ink: light-dark(#0b1f33, #e6eef8);
+  --card: light-dark(#fff, #0e2640);
+  --line: light-dark(#cfdbe8, #21405f);
+  --mut: light-dark(#4a5f77, #9fb4cc);
+  --soft: light-dark(#e3ecf6, #12304f);
+  --ok: light-dark(#0a7a45, #4fd49a);
+  --bad: light-dark(#c02a2a, #ff8080);
+  --blue: #0f3d6e;
+  --yel: #ffc21a;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-mut: var(--mut);
+  --color-soft: var(--soft);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --color-blue: var(--blue);
+  --color-yel: var(--yel);
+  --font-sans: var(--font-body);
+  --font-head: var(--font-head);
+}
+
+* { min-width: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body), system-ui, sans-serif; overflow-x: clip; }
+h1, h2, .head { font-family: var(--font-head), sans-serif; line-height: 1.05; text-wrap: balance; }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font-weight: 600; cursor: pointer; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn-pri { background: var(--blue); color: #fff; border-color: var(--blue); }
+.btn-y { background: var(--yel); color: #1b1400; border-color: var(--yel); }
+.btn-live { background: var(--bad); color: #fff; border-color: var(--bad); }
+.btn-sm { min-height: 34px; padding: 2px 12px; font-size: 14px; }
+.btn-on { background: var(--blue); color: #fff; border-color: var(--blue); }
+.btn:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--yel); outline-offset: 2px; }
+
+.field { width: 100%; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); }
+.card { background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: clamp(18px, 3vw, 28px); margin-bottom: 16px; }
+.mut { color: var(--mut); font-size: 14px; }
+.w-ok { color: var(--ok); font-weight: 600; }
+.w-bad { color: var(--bad); text-decoration: underline wavy; font-weight: 600; }
+
+.blueprint {
+  background-color: var(--blue);
+  background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
